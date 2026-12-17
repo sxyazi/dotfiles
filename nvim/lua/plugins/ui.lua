@@ -12,7 +12,7 @@ return {
 			},
 			sections = {
 				lualine_a = {
-					{ "mode", separator = { left = "" }, right_padding = 2 },
+					{ "mode", separator = { left = "" } },
 				},
 				lualine_b = { "branch", "diff", "diagnostics" },
 				lualine_c = { "filename" },
@@ -29,11 +29,9 @@ return {
 							return loc
 						end,
 						separator = { right = "" },
-						left_padding = 2,
 					},
 				},
 			},
-			extensions = { "neo-tree" },
 		},
 	},
 
@@ -50,7 +48,6 @@ return {
 				signature = { view = "signature" },
 				override = {
 					["vim.lsp.util.convert_input_to_markdown_lines"] = true,
-					["vim.lsp.util.stylize_markdown"] = true,
 				},
 			},
 			presets = {
@@ -102,15 +99,6 @@ return {
 						event = "msg_show",
 						kind = "",
 						any = {
-							-- Save
-							{ find = " bytes written" },
-
-							-- Redo/Undo
-							{ find = " changes; before #" },
-							{ find = " changes; after #" },
-							{ find = "1 change; before #" },
-							{ find = "1 change; after #" },
-
 							-- Yank
 							{ find = " lines yanked" },
 
@@ -125,8 +113,6 @@ return {
 							{ find = "1 line less" },
 
 							-- General messages
-							{ find = "Already at newest change" },
-							{ find = "Already at oldest change" },
 							{ find = "E21: Cannot make changes, 'modifiable' is off" },
 
 							-- copilot.lua
@@ -181,33 +167,25 @@ return {
 		end,
 		opts = {
 			input = {
-				start_mode = "insert",
 				win_options = { winblend = 0 },
 				mappings = {
-					n = {
-						["<Esc>"] = "Close",
-						["<CR>"] = "Confirm",
-					},
 					i = {
-						["<CR>"] = "Confirm",
 						["<C-u>"] = "HistoryPrev",
 						["<C-e>"] = "HistoryNext",
 					},
 				},
 			},
 			select = {
+				backend = "telescope",
 				get_config = function(opts)
 					if opts.kind == "codeaction" then
 						return {
-							backend = "telescope",
 							telescope = require("telescope.themes").get_cursor {
 								-- initial_mode = "normal",
 								layout_config = { height = 15 },
 							},
 						}
 					end
-
-					return { backend = "telescope", telescope = nil }
 				end,
 			},
 		},
@@ -322,19 +300,12 @@ return {
 						},
 					},
 					buffer_previewer_maker = function(filepath, bufnr, opts)
-						require("plenary.job")
-							:new({
-								command = "file",
-								args = { "-b", "--mime", filepath },
-								on_exit = function(j)
-									if j:result()[1]:find("charset=binary", 1, true) then
-										vim.schedule(function() vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "BINARY" }) end)
-									else
-										require("telescope.previewers").buffer_previewer_maker(filepath, bufnr, opts)
-									end
-								end,
-							})
-							:sync()
+						local mime = vim.system({ "file", "-b", "--mime", "--", filepath }):wait().stdout or ""
+						if mime:find("charset=binary", 1, true) then
+							vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "BINARY" })
+						else
+							require("telescope.previewers").buffer_previewer_maker(filepath, bufnr, opts)
+						end
 					end,
 				},
 				pickers = {
@@ -399,7 +370,7 @@ return {
 			ui = {
 				keymaps = {
 					-- https://github.com/mason-org/mason.nvim/blob/main/lua/mason/settings.lua#L87
-					toggle_package_expand = "<Tag>",
+					toggle_package_expand = "<Tab>",
 					install_package = "k",
 					update_all_packages = "K",
 					uninstall_package = "x",
@@ -434,7 +405,7 @@ return {
 				"[q",
 				function()
 					if require("trouble").is_open() then
-						require("trouble").previous { skip_groups = true, jump = true }
+						require("trouble").prev { jump = true }
 					else
 						vim.cmd.cprev()
 					end
@@ -444,7 +415,7 @@ return {
 				"]q",
 				function()
 					if require("trouble").is_open() then
-						require("trouble").next { skip_groups = true, jump = true }
+						require("trouble").next { jump = true }
 					else
 						vim.cmd.cnext()
 					end
@@ -484,26 +455,16 @@ return {
 			},
 			on_attach = function(bufnr)
 				local gs = package.loaded.gitsigns
-				local opts = { buffer = bufnr }
-				vim.keymap.set({ "n", "v" }, "<leader>gs", gs.stage_hunk, opts)
-				vim.keymap.set("n", "<leader>gS", gs.stage_buffer, opts)
-				vim.keymap.set("n", "<leader>gl", gs.undo_stage_hunk, opts)
-
-				vim.keymap.set({ "n", "v" }, "<leader>gr", gs.reset_hunk, opts)
-				vim.keymap.set("n", "<leader>gR", gs.reset_buffer, opts)
-
+				local opts = { buf = bufnr }
 				vim.keymap.set("n", "<leader>gp", gs.preview_hunk, opts)
 				vim.keymap.set("n", "<leader>gb", function() gs.blame_line { full = true } end, opts)
 
-				vim.keymap.set("n", "<leader>gd", gs.diffthis, opts)
-				vim.keymap.set("n", "<leader>gD", function() gs.diffthis("~") end, opts)
-
-				opts = { expr = true, buffer = bufnr }
+				opts = { expr = true, buf = bufnr }
 				vim.keymap.set("n", "[[", function()
 					if vim.wo.diff then
 						return "[["
 					end
-					vim.schedule(function() gs.prev_hunk() end)
+					vim.schedule(function() gs.nav_hunk("prev") end)
 					return "<Ignore>"
 				end, opts)
 
@@ -511,7 +472,7 @@ return {
 					if vim.wo.diff then
 						return "]]"
 					end
-					vim.schedule(function() gs.next_hunk() end)
+					vim.schedule(function() gs.nav_hunk("next") end)
 					return "<Ignore>"
 				end, opts)
 			end,
@@ -522,14 +483,12 @@ return {
 	{
 		"RRethy/vim-illuminate",
 		event = { "BufReadPost", "BufNewFile" },
-		dependencies = { "neovim/nvim-lspconfig" },
 		keys = { "_", "+" },
 		opts = {
-			providers = { "lsp", "treesitter", "regex" },
 			delay = 200,
 			filetypes_denylist = {
 				"TelescopePrompt",
-				"Trouble",
+				"trouble",
 				"neo-tree",
 				"neo-tree-popup",
 				"DressingInput",
@@ -544,13 +503,13 @@ return {
 			illuminate.configure(opts)
 
 			local function map(buffer)
-				vim.keymap.set("n", "_", function() illuminate.goto_next_reference(false) end, { buffer = buffer })
-				vim.keymap.set("n", "+", function() illuminate.goto_prev_reference(false) end, { buffer = buffer })
+				vim.keymap.set("n", "_", function() illuminate.goto_next_reference(false) end, { buf = buffer })
+				vim.keymap.set("n", "+", function() illuminate.goto_prev_reference(false) end, { buf = buffer })
 			end
 
 			map(nil)
 			vim.api.nvim_create_autocmd("FileType", {
-				callback = function() map(vim.api.nvim_get_current_buf()) end,
+				callback = function(args) map(args.buf) end,
 			})
 		end,
 	},

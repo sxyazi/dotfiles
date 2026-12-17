@@ -49,7 +49,6 @@ local M = {
 		"toml",
 		"tsx",
 		"typescript",
-		"typescriptreact",
 		"vim",
 		"vue",
 		"yaml",
@@ -90,7 +89,11 @@ return {
 	{
 		"nvim-treesitter/nvim-treesitter",
 		branch = "main",
-		build = function() require("nvim-treesitter").update(M.ts_langs, { summary = true }):wait() end,
+		build = function()
+			local ts = require("nvim-treesitter")
+			ts.install(M.ts_langs):wait()
+			ts.update(M.ts_langs, { summary = true }):wait()
+		end,
 		dependencies = {
 			{ "windwp/nvim-ts-autotag", opts = {} },
 			{
@@ -98,7 +101,6 @@ return {
 				branch = "main",
 				config = function()
 					require("nvim-treesitter-textobjects").setup {
-						move = { set_jumps = true },
 						select = { lookahead = true, include_surrounding_whitespace = true },
 					}
 					set_textobject_keymaps()
@@ -106,20 +108,30 @@ return {
 			},
 		},
 		config = function()
+			local langs = {}
+			for _, lang in ipairs(M.ts_langs) do
+				langs[lang] = true
+			end
+
 			vim.api.nvim_create_autocmd("FileType", {
 				group = vim.api.nvim_create_augroup("user_treesitter", { clear = true }),
-				pattern = M.ts_langs,
 				callback = function(args)
-					if vim.api.nvim_buf_line_count(args.buf) > 5000 then
+					local lang = vim.treesitter.language.get_lang(args.match)
+					if not langs[lang] or vim.api.nvim_buf_line_count(args.buf) > 5000 then
+						return
+					end
+					if not vim.treesitter.get_parser(args.buf, lang) then
 						return
 					end
 
 					vim.treesitter.start(args.buf)
-					vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+					if vim.treesitter.query.get(lang, "indents") then
+						vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+					end
 
 					-- Incremental selection
-					vim.keymap.set({ "n", "x" }, "<CR>", function() vim.treesitter.select("parent") end, { buffer = args.buf })
-					vim.keymap.set({ "n", "x" }, "<S-CR>", function() vim.treesitter.select("child") end, { buffer = args.buf })
+					vim.keymap.set({ "n", "x" }, "<CR>", function() vim.treesitter.select("parent") end, { buf = args.buf })
+					vim.keymap.set({ "n", "x" }, "<S-CR>", function() vim.treesitter.select("child") end, { buf = args.buf })
 				end,
 			})
 		end,
@@ -143,7 +155,6 @@ return {
 				query = {
 					[""] = "rainbow-delimiters",
 					lua = "rainbow-blocks",
-					html = "rainbow-tags",
 					javascript = "rainbow-delimiters-react",
 				},
 				strategy = {

@@ -27,7 +27,7 @@ local function resize(direction)
 
 		local comp_pos = vim.fn.win_screenpos(comp)
 		if target == "k" or target == "j" then
-			return comp_pos[0] == cur_pos[0]
+			return comp_pos[2] == cur_pos[2]
 		else
 			return comp_pos[1] == cur_pos[1]
 		end
@@ -81,10 +81,10 @@ local function resize(direction)
 end
 
 local function move(direction)
-	local prev = vim.fn.winnr()
+	local prev = vim.fn.winlayout()
 	vim.cmd("wincmd " .. string.upper(direction))
 
-	if vim.fn.winnr() == prev then
+	if vim.deep_equal(prev, vim.fn.winlayout()) then
 		vim.fn.system("kitty @ kitten window.py +move " .. mappings[direction])
 	end
 end
@@ -145,10 +145,10 @@ end
 vim.opt.splitbelow = true
 vim.opt.splitright = true
 
-vim.keymap.set("n", "su", ":set nosplitbelow<CR>:split<CR>:set splitbelow<CR>", { silent = true })
-vim.keymap.set("n", "se", ":set splitbelow<CR>:split<CR>", { silent = true })
-vim.keymap.set("n", "sn", ":set nosplitright<CR>:vsplit<CR>:set splitright<CR>", { silent = true })
-vim.keymap.set("n", "si", ":set splitright<CR>:vsplit<CR>", { silent = true })
+vim.keymap.set("n", "su", "<cmd>aboveleft split<CR>", { silent = true })
+vim.keymap.set("n", "se", "<cmd>belowright split<CR>", { silent = true })
+vim.keymap.set("n", "sn", "<cmd>aboveleft vsplit<CR>", { silent = true })
+vim.keymap.set("n", "si", "<cmd>belowright vsplit<CR>", { silent = true })
 
 -- Closing
 vim.keymap.set("", "<C-S-M-w>c", on_close(""), { expr = true, silent = true })

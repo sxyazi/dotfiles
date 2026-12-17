@@ -36,20 +36,6 @@ local icons = {
 
 return {
 	{
-		"L3MON4D3/LuaSnip",
-		dependencies = {
-			"rafamadriz/friendly-snippets",
-			config = function()
-				vim.schedule(function() require("luasnip.loaders.from_vscode").lazy_load() end)
-			end,
-		},
-		lazy = true,
-		opts = {
-			history = true,
-			delete_check_events = "TextChanged",
-		},
-	},
-	{
 		"zbirenbaum/copilot.lua",
 		build = ":Copilot auth",
 		cmd = "Copilot",
@@ -82,6 +68,8 @@ return {
 			vim.keymap.set("i", "<Tab>", function()
 				if require("copilot.suggestion").is_visible() then
 					require("copilot.suggestion").accept()
+				elseif vim.snippet.active { direction = 1 } then
+					vim.snippet.jump(1)
 				else
 					vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Tab>", true, false, true), "n", false)
 				end
@@ -95,7 +83,7 @@ return {
 		event = { "InsertEnter", "CmdlineEnter" },
 		dependencies = {
 			"saghen/blink.lib",
-			"L3MON4D3/LuaSnip",
+			"rafamadriz/friendly-snippets",
 		},
 		opts = {
 			keymap = {
@@ -125,7 +113,6 @@ return {
 					window = { border = "rounded" },
 				},
 			},
-			snippets = { preset = "luasnip" },
 			sources = {
 				default = { "lsp", "path", "snippets", "buffer" },
 				providers = {
@@ -184,12 +171,9 @@ return {
 			disable_filetype = { "TelescopePrompt", "vim" },
 			check_ts = true,
 			enable_check_bracket_line = true,
-			fast_wrap = {
-				chars = { "{", "(", "[", "<", '"', "'", "`" },
-			},
 		},
 		-- TODO: remove this block when https://github.com/windwp/nvim-autopairs/pull/363 is merged
-		config = function(opts)
+		config = function(_, opts)
 			local autopairs = require("nvim-autopairs")
 			local Rule = require("nvim-autopairs.rule")
 			local cond = require("nvim-autopairs.conds")

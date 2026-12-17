@@ -1,29 +1,10 @@
 return {
 	{
-		"folke/tokyonight.nvim",
-		priority = 1000,
-		enabled = false,
-		opts = {
-			transparent = true,
-			styles = {
-				sidebars = "transparent",
-				floats = "transparent",
-			},
-		},
-		config = function(_, opts)
-			require("tokyonight").setup(opts)
-			vim.cmd.colorscheme("tokyonight")
-		end,
-	},
-
-	{
 		"catppuccin/nvim",
 		name = "catppuccin",
 		priority = 1000,
 		build = ":CatppuccinCompile",
-		enabled = true,
 		opts = {
-			flavour = "auto",
 			background = { light = "latte", dark = "macchiato" },
 			transparent_background = true,
 			float = { transparent = true, solid = true },
@@ -43,23 +24,7 @@ return {
 					information = { "undercurl" },
 				},
 			},
-			integrations = {
-				bufferline = false,
-				cmp = true,
-				diffview = true,
-				fidget = true,
-				gitsigns = true,
-				illuminate = true,
-				indent_blankline = { enabled = true },
-				lsp_trouble = true,
-				mason = true,
-				neotree = true,
-				noice = true,
-				notify = true,
-				rainbow_delimiters = true,
-				telescope = true,
-				treesitter_context = true,
-			},
+			integrations = { noice = true },
 		},
 		config = function(_, opts)
 			require("catppuccin").setup(opts)

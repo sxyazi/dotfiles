@@ -94,44 +94,11 @@ local M = {
 	},
 }
 
-function M.capabilities(override)
-	if not M._capabilities then
-		M._capabilities = require("blink.cmp").get_lsp_capabilities()
-	end
-	return override and vim.tbl_deep_extend("keep", M._capabilities, override) or M._capabilities
-end
-
-function M.resolve_config(type)
-	local config = M.configs[type]
-	local cache = {}
-
-	local function glob(cwd, dir)
-		for _, file in ipairs(config.files) do
-			if vim.fn.filereadable(dir .. "/" .. file) == 1 then
-				cache[cwd] = dir .. "/" .. file
-				return true
-			end
-		end
-	end
-
+function M.resolve_config(name)
+	local config = M.configs[name]
 	return function()
-		local cwd = vim.fn.getcwd()
-		if cache[cwd] then
-			return cache[cwd]
-		end
-
-		if glob(cwd, cwd) then
-			return cache[cwd]
-		end
-
-		for dir in vim.fs.parents(cwd) do
-			if glob(cwd, dir) then
-				return cache[cwd]
-			end
-		end
-
-		cache[cwd] = config.default
-		return cache[cwd]
+		return vim.fs.find(config.files, { path = vim.fn.getcwd(), upward = true, type = "file", follow = true })[1]
+			or config.default
 	end
 end
 
@@ -140,7 +107,6 @@ function M.nix_setup()
 		return
 	end
 	vim.lsp.config("nil_ls", {
-		capabilities = M.capabilities(),
 		settings = {
 			["nil"] = {
 				formatting = {
@@ -154,7 +120,6 @@ end
 
 function M.lua_setup()
 	vim.lsp.config("lua_ls", {
-		capabilities = M.capabilities(),
 		settings = {
 			Lua = {
 				completion = { postfix = "." },
@@ -173,47 +138,23 @@ function M.lua_setup()
 			},
 		},
 	})
-	vim.lsp.enable("lua_ls")
-end
-
-function M.go_setup()
-	vim.lsp.config("gopls", {
-		capabilities = M.capabilities(),
-	})
-	vim.lsp.enable("gopls")
 end
 
 function M.fe_setup()
 	vim.lsp.config("ts_ls", {
-		capabilities = M.capabilities(),
 		on_attach = function(client)
 			-- Use ESLint as the formatter for JS/TS files
 			client.server_capabilities.documentFormattingProvider = false
 			client.server_capabilities.documentRangeFormattingProvider = false
 		end,
 	})
-	vim.lsp.config("html", {
-		capabilities = M.capabilities(),
-	})
 	vim.lsp.config("cssls", {
-		capabilities = M.capabilities(),
 		settings = {
 			css = { validate = false },
 		},
 	})
 
-	local eslint_cwd
-	local eslint_default = vim.lsp.config.eslint
-	local eslint_settings = {
-		packageManager = "pnpm",
-		nodePath = vim.fn.expand("$PNPM_HOME/global/5/node_modules"),
-	}
-
-	eslint_default.root_dir(0, function(dir) eslint_cwd = dir end)
-	if not eslint_cwd then
-		eslint_settings.options = { overrideConfigFile = M.configs.eslint.default }
-	end
-
+	local eslint = vim.lsp.config.eslint
 	vim.lsp.config("eslint", {
 		filetypes = {
 			"json",
@@ -222,28 +163,38 @@ function M.fe_setup()
 			"yaml",
 			"yaml.docker-compose",
 			"toml",
-			unpack(eslint_default.filetypes),
+			unpack(eslint.filetypes),
 		},
-		root_dir = function(bufnr, on_dir) on_dir(eslint_cwd or vim.fn.getcwd()) end,
-		-- https://github.com/Microsoft/vscode-eslint#settings-options
-		settings = eslint_settings,
-		on_attach = function(client)
+		settings = {
+			packageManager = "pnpm",
+			nodePath = vim.fn.expand("$PNPM_HOME/global/5/node_modules"),
+		},
+		on_attach = function(client, buf)
+			eslint.on_attach(client, buf)
 			client.server_capabilities.documentFormattingProvider = true
 			client.server_capabilities.documentRangeFormattingProvider = true
 		end,
 	})
-
-	vim.lsp.config("tailwindcss", {
-		capabilities = M.capabilities(),
-	})
-
-	vim.lsp.enable { "ts_ls", "html", "cssls", "eslint", "tailwindcss" }
+	-- Keep fallback rules on a separate client, even when both roots are the same.
+	vim.lsp.config(
+		"eslint_fallback",
+		vim.tbl_deep_extend("force", vim.lsp.config.eslint, {
+			root_dir = function(buf, on_dir)
+				local root
+				eslint.root_dir(buf, function(dir) root = dir end)
+				if not root then
+					on_dir(vim.fn.getcwd())
+				end
+			end,
+			settings = { options = { overrideConfigFile = M.configs.eslint.default } },
+		})
+	)
 end
 
 function M.python_setup()
 	-- Disable hints, which are covered by `ruff`
 	-- https://github.com/lkhphuc/dotfiles/blob/6de9bd6fd5526c337445dc40000ec1573d4e351e/nvim/lua/plugins/extras/python.lua#L9
-	local capabilities = M.capabilities {
+	local capabilities = {
 		textDocument = {
 			publishDiagnostics = {
 				tagSupport = { valueSet = { 2 } },
@@ -266,12 +217,10 @@ function M.python_setup()
 			},
 		},
 	})
-	vim.lsp.enable("pyright")
 end
 
 function M.json_setup()
 	vim.lsp.config("jsonls", {
-		capabilities = M.capabilities(),
 		settings = {
 			json = {
 				schemas = require("schemastore").json.schemas(),
@@ -279,33 +228,16 @@ function M.json_setup()
 			},
 		},
 	})
-	vim.lsp.enable("jsonls")
 end
 
 function M.yaml_setup()
 	vim.lsp.config("yamlls", {
-		capabilities = M.capabilities(),
 		settings = {
 			yaml = {
 				schemas = require("schemastore").yaml.schemas(),
 			},
 		},
 	})
-	vim.lsp.enable("yamlls")
-end
-
-function M.toml_setup()
-	vim.lsp.config("tombi", {
-		capabilities = M.capabilities(),
-	})
-	vim.lsp.enable("tombi")
-end
-
-function M.markdown_setup()
-	vim.lsp.config("marksman", {
-		capabilities = M.capabilities(),
-	})
-	vim.lsp.enable("marksman")
 end
 
 return {
@@ -322,38 +254,45 @@ return {
 		},
 		event = { "BufReadPre", "BufNewFile" },
 		config = function()
-			-- :help lspconfig-all
 			M.nix_setup()
 			M.lua_setup()
-			M.go_setup()
 			M.fe_setup()
 			M.python_setup()
 			M.json_setup()
 			M.yaml_setup()
-			-- M.toml_setup()
-			M.markdown_setup()
+
+			vim.lsp.enable {
+				"lua_ls",
+				"gopls",
+				"ts_ls",
+				"html",
+				"cssls",
+				"eslint",
+				"eslint_fallback",
+				"tailwindcss",
+				"pyright",
+				"jsonls",
+				"yamlls",
+				"marksman",
+			}
 
 			vim.api.nvim_create_autocmd("LspAttach", {
-				group = vim.api.nvim_create_augroup("UserLspConfig", {}),
+				group = vim.api.nvim_create_augroup("UserLspConfig", { clear = true }),
 				callback = function(event)
-					-- Enable completion triggered by <c-x><c-o>
-					vim.bo[event.buf].omnifunc = "v:lua.vim.lsp.omnifunc"
-
-					vim.keymap.set("n", "K", vim.lsp.buf.hover, { buffer = event.buf })
-					vim.keymap.set({ "n", "v" }, "<C-CR>", vim.lsp.buf.code_action, { buffer = event.buf })
+					vim.keymap.set({ "n", "v" }, "<C-CR>", vim.lsp.buf.code_action, { buf = event.buf })
 
 					-- Jump to next/previous diagnostic
 					vim.keymap.set(
 						"n",
 						"[e",
 						function() vim.diagnostic.jump { count = -1, severity = vim.diagnostic.severity.ERROR } end,
-						{ buffer = event.buf }
+						{ buf = event.buf }
 					)
 					vim.keymap.set(
 						"n",
 						"]e",
 						function() vim.diagnostic.jump { count = 1, severity = vim.diagnostic.severity.ERROR } end,
-						{ buffer = event.buf }
+						{ buf = event.buf }
 					)
 				end,
 			})
@@ -380,10 +319,10 @@ return {
 				prepend_args = function() return { "--config", prettier_config() } end,
 			}
 			conform.formatters.stylelint = {
-				prepend_args = function() return { "-c", stylelint_config(), "--stdin-filepath", "$FILENAME" } end,
+				prepend_args = function() return { "-c", stylelint_config() } end,
 			}
 
-			require("conform").setup {
+			conform.setup {
 				formatters_by_ft = {
 					-- Lua
 					lua = { "stylua" },
@@ -425,7 +364,7 @@ return {
 					sass = { "prettier", "stylelint" },
 				},
 				format_after_save = {
-					lsp_fallback = true,
+					lsp_format = "fallback",
 				},
 				notify_on_error = false,
 			}
@@ -443,23 +382,20 @@ return {
 				less = { "stylelint" },
 				scss = { "stylelint" },
 				sass = { "stylelint" },
-				yaml = { "actionlint" },
 			}
 
-			lint.linters.revive.args = { "-config", M.resolve_config("revive") }
-			lint.linters.stylelint.args = {
-				"-c",
-				M.resolve_config("stylelint"),
-				"-f",
-				"json",
-				"--stdin",
-				"--stdin-filename",
-				function() return vim.fn.expand("%:p") end,
-			}
+			local revive, stylelint = lint.linters.revive, lint.linters.stylelint
+			revive.args = vim.list_extend({ "-config", M.resolve_config("revive") }, revive.args)
+			stylelint.args = vim.list_extend({ "-c", M.resolve_config("stylelint") }, stylelint.args)
 
 			vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter" }, {
 				group = vim.api.nvim_create_augroup("Linting", { clear = true }),
-				callback = function() lint.try_lint() end,
+				callback = function(args)
+					lint.try_lint()
+					if vim.api.nvim_buf_get_name(args.buf):match("/%.github/workflows/[^/]+%.ya?ml$") then
+						lint.try_lint("actionlint")
+					end
+				end,
 			})
 		end,
 	},
@@ -488,7 +424,6 @@ return {
 					cspell.code_actions,
 
 					nls.builtins.code_actions.gitrebase,
-					nls.builtins.code_actions.gitsigns,
 				},
 			}
 		end,

@@ -30,8 +30,6 @@ vim.opt.foldmethod = "expr"
 vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
 -- UI
-vim.opt.winblend = 0
-vim.opt.pumblend = 0
 vim.opt.pumheight = 15
 
 vim.opt.showmode = false
@@ -41,7 +39,7 @@ vim.opt.laststatus = 3
 
 vim.opt.ruler = false
 vim.opt.signcolumn = "yes"
-vim.opt.shortmess = "fimnxsTAIcF"
+vim.opt.shortmess = "msTAIcFWu"
 
 -- Cache/Log file
 vim.opt.swapfile = false
@@ -60,15 +58,6 @@ vim.opt.wildignorecase = true
 
 vim.opt.ttimeoutlen = 10
 
-vim.g.loaded_gzip = 1
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1
-vim.g.loaded_matchparen = 1
-vim.g.loaded_tar = 1
-vim.g.loaded_tarPlugin = 1
-vim.g.loaded_zip = 1
-vim.g.loaded_zipPlugin = 1
-
 vim.g.loaded_python3_provider = 0
 vim.g.loaded_ruby_provider = 0
 vim.g.loaded_node_provider = 0
@@ -76,7 +65,10 @@ vim.g.loaded_perl_provider = 0
 
 -- Diagnostic
 vim.opt.updatetime = 300
-vim.cmd([[autocmd CursorHold * lua vim.diagnostic.open_float()]])
+vim.api.nvim_create_autocmd("CursorHold", {
+	group = vim.api.nvim_create_augroup("DiagnosticFloat", { clear = true }),
+	callback = function() vim.diagnostic.open_float() end,
+})
 
 vim.diagnostic.config {
 	signs = {
@@ -87,7 +79,6 @@ vim.diagnostic.config {
 			[vim.diagnostic.severity.HINT] = "󰌵",
 		},
 	},
-	virtual_text = false,
 	float = { header = "", prefix = "", focusable = false },
 	update_in_insert = true,
 	severity_sort = true,
@@ -99,12 +90,12 @@ vim.api.nvim_create_autocmd("BufRead", {
 	callback = function(opts)
 		vim.api.nvim_create_autocmd("BufWinEnter", {
 			once = true,
-			buffer = opts.buf,
+			buf = opts.buf,
 			callback = function()
 				local ft = vim.bo[opts.buf].filetype
 				local last_known_line = vim.api.nvim_buf_get_mark(opts.buf, '"')[1]
 				if
-					not (ft:match("commit") and ft:match("rebase"))
+					not (ft == "gitcommit" or ft == "gitrebase")
 					and last_known_line > 1
 					and last_known_line <= vim.api.nvim_buf_line_count(opts.buf)
 				then
