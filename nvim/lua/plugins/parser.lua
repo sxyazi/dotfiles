@@ -187,11 +187,11 @@ return {
 			keymaps = {
 				view = {
 					toggle_explorer = false,
-					toggle_layout = "<leader>t",
-					toggle_stage = false,
+					toggle_layout = "<leader>l",
 					stage_hunk = "<leader>s",
 					unstage_hunk = "<leader>S",
 					discard_hunk = "<leader>r",
+					toggle_stage = "<leader>t",
 				},
 				explorer = {
 					select = "<Tab>",

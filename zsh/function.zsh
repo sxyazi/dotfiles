@@ -40,7 +40,7 @@ function y() {
 
 function r() {
 	local old="$PWD"
-	cd ~/Desktop/yazi && cargo build -p yazi-fm
+	cd ~/Desktop/yazi && YAZI_NO_GITCL=1 cargo build -p yazi-fm
 	cd "$old"
 	RUST_BACKTRACE=1 YAZI_LOG=debug ~/Desktop/yazi/target/debug/yazi "$@"
 }

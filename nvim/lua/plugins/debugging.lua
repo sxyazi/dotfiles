@@ -12,14 +12,18 @@ return {
 						["rust-analyzer"] = {
 							cargo = {
 								allFeatures = true,
-								-- target = "aarch64-pc-windows-msvc",
+								-- target = "aarch64-unknown-linux-gnu",
+								-- target = "aarch64-pc-windows-gnullvm",
 							},
 							check = {
-								-- targets = { "aarch64-unknown-linux-gnu" },
+								targets = {
+									-- "aarch64-unknown-linux-gnu",
+									-- "aarch64-pc-windows-gnullvm",
+								},
 							},
 							procMacro = { enable = true },
 							diagnostics = {
-								disabled = { "inactive-code", "unlinked-file" },
+								disabled = { "inactive_code", "unlinked-file" },
 							},
 						},
 					},
