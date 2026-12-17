@@ -5,7 +5,7 @@ return {
 		priority = 1000,
 		build = ":CatppuccinCompile",
 		opts = {
-			background = { light = "latte", dark = "macchiato" },
+			background = { dark = "macchiato" },
 			transparent_background = true,
 			float = { transparent = true, solid = true },
 			term_colors = true,

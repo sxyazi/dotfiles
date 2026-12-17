@@ -8,16 +8,12 @@ return {
 				theme = "catppuccin-nvim",
 				component_separators = "|",
 				section_separators = { left = "", right = "" },
-				globalstatus = true,
 			},
 			sections = {
 				lualine_a = {
 					{ "mode", separator = { left = "" } },
 				},
-				lualine_b = { "branch", "diff", "diagnostics" },
-				lualine_c = { "filename" },
 				lualine_x = { "filetype" },
-				lualine_y = { "progress" },
 				lualine_z = {
 					{
 						function()
@@ -40,7 +36,7 @@ return {
 		"folke/noice.nvim",
 		event = "VeryLazy",
 		dependencies = {
-			{ "MunifTanjim/nui.nvim", lazy = true },
+			"MunifTanjim/nui.nvim",
 			{ "rcarriga/nvim-notify", lazy = true, opts = { background_colour = "#000000" } },
 		},
 		opts = {
@@ -66,10 +62,6 @@ return {
 					size = {
 						max_width = 80,
 						max_height = 12,
-					},
-					border = {
-						style = "rounded",
-						padding = { 0, 2 },
 					},
 				},
 			},
@@ -126,9 +118,7 @@ return {
 					filter = {
 						event = "msg_show",
 						kind = "emsg",
-						any = {
-							{ find = "E37: No write since last change" },
-						},
+						find = "E37: No write since last change",
 					},
 					opts = { skip = true },
 				},
@@ -138,8 +128,7 @@ return {
 						any = {
 							{ find = "formatting" },
 							{ find = "Diagnosing" },
-							{ find = "Diagnostics" },
-							{ find = "diagnostics" },
+							{ find = "[Dd]iagnostics" },
 							{ find = "code_action" },
 							{ find = "cargo check" },
 							{ find = "Processing full semantic tokens" },
@@ -195,7 +184,7 @@ return {
 	{
 		"nvim-telescope/telescope.nvim",
 		dependencies = {
-			{ "nvim-lua/plenary.nvim", lazy = true },
+			"nvim-lua/plenary.nvim",
 		},
 		keys = function()
 			local extr_args = {
@@ -276,7 +265,6 @@ return {
 							["<M-u>"] = actions.preview_scrolling_up,
 							["<M-e>"] = actions.preview_scrolling_down,
 							["<C-h>"] = actions.select_horizontal,
-							["<C-t>"] = actions.select_tab,
 							["<C-q>"] = trouble.open,
 						},
 						n = {
@@ -302,7 +290,7 @@ return {
 					buffer_previewer_maker = function(filepath, bufnr, opts)
 						local mime = vim.system({ "file", "-b", "--mime", "--", filepath }):wait().stdout or ""
 						if mime:find("charset=binary", 1, true) then
-							vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, { "BINARY" })
+							vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, "BINARY")
 						else
 							require("telescope.previewers").buffer_previewer_maker(filepath, bufnr, opts)
 						end
@@ -316,15 +304,8 @@ return {
 					lsp_definitions = { theme = "ivy" },
 					lsp_type_definitions = { theme = "ivy" },
 					lsp_implementations = { theme = "ivy" },
-					lsp_dynamic_workspace_symbols = {
-						sorter = telescope.extensions.fzy_native.native_fzy_sorter(),
-					},
 				},
 				extensions = {
-					fzy_native = {
-						override_generic_sorter = true,
-						override_file_sorter = true,
-					},
 					-- TODO: remove this once https://github.com/danielfalk/smart-open.nvim/issues/71 gets resolved
 					smart_open = {
 						mappings = {
@@ -343,8 +324,8 @@ return {
 	{
 		"danielfalk/smart-open.nvim",
 		dependencies = {
-			{ "kkharji/sqlite.lua", lazy = true },
-			{ "nvim-telescope/telescope-fzy-native.nvim", lazy = true },
+			"kkharji/sqlite.lua",
+			"nvim-telescope/telescope-fzy-native.nvim",
 		},
 		keys = {
 			{
@@ -374,8 +355,6 @@ return {
 					install_package = "k",
 					update_all_packages = "K",
 					uninstall_package = "x",
-					cancel_installation = "<C-c>",
-					apply_language_filter = "<C-f>",
 					update_package = "<Nop>",
 					check_package_version = "<Nop>",
 					check_outdated_packages = "<Nop>",
@@ -385,16 +364,13 @@ return {
 	},
 
 	-- Find and replace
-	{
-		"MagicDuck/grug-far.nvim",
-		config = true,
-	},
+	"MagicDuck/grug-far.nvim",
 
 	-- A pretty list to show diagnostics, references, and quickfix results
 	{
 		"folke/trouble.nvim",
 		dependencies = {
-			{ "nvim-tree/nvim-web-devicons", lazy = true },
+			"nvim-tree/nvim-web-devicons",
 		},
 		cmd = { "Trouble" },
 		keys = {
@@ -433,9 +409,7 @@ return {
 				s = "jump_split",
 				S = "jump_vsplit",
 
-				za = "fold_toggle",
 				zr = "fold_open",
-				zc = "fold_close",
 			},
 		},
 	},

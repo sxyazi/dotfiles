@@ -44,9 +44,9 @@ vim.opt.shortmess = "msTAIcFWu"
 -- Cache/Log file
 vim.opt.swapfile = false
 vim.opt.undofile = true
-vim.opt.undodir = vim.fn.expand("$HOME/.cache/nvim/undo")
-vim.opt.backupdir = vim.fn.expand("$HOME/.cache/nvim/backup")
-vim.opt.viewdir = vim.fn.expand("$HOME/.cache/nvim/view")
+vim.opt.undodir = "~/.cache/nvim/undo"
+vim.opt.backupdir = "~/.cache/nvim/backup"
+vim.opt.viewdir = "~/.cache/nvim/view"
 vim.lsp.log.set_level("off")
 
 -- Rendering

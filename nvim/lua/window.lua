@@ -7,7 +7,7 @@ local mappings = {
 
 local function jump(direction)
 	local prev = vim.fn.winnr()
-	vim.cmd("wincmd " .. direction)
+	vim.cmd.wincmd(direction)
 
 	if vim.fn.winnr() == prev then
 		-- the `--to=$KITTY_LISTEN_ON` env is passed automatically
@@ -16,73 +16,28 @@ local function jump(direction)
 end
 
 local function resize(direction)
+	local height = direction == "k" or direction == "j"
+	local axis = height and 2 or 1
 	local cur = vim.fn.winnr()
-	local cur_pos = vim.fn.win_screenpos(0)
+	local pos = vim.fn.win_screenpos(0)[axis]
 
-	local function neighbor(target)
-		local comp = vim.fn.winnr(target)
-		if cur == comp then
-			return false
-		end
-
-		local comp_pos = vim.fn.win_screenpos(comp)
-		if target == "k" or target == "j" then
-			return comp_pos[2] == cur_pos[2]
-		else
-			return comp_pos[1] == cur_pos[1]
-		end
+	local function edge_at(target)
+		local win = vim.fn.winnr(target)
+		return win ~= cur and vim.fn.win_screenpos(win)[axis] == pos and target
 	end
 
-	local top, bottom = neighbor("k"), neighbor("j")
-	local left, right = neighbor("h"), neighbor("l")
-
-	local modifier
-	if direction == "k" then
-		if top and bottom then
-			modifier = "-"
-		elseif top then
-			modifier = "+"
-		elseif bottom then
-			modifier = "-"
-		end
-	elseif direction == "j" then
-		if top and bottom then
-			modifier = "+"
-		elseif top then
-			modifier = "-"
-		elseif bottom then
-			modifier = "+"
-		end
-	elseif direction == "h" then
-		if left and right then
-			modifier = "-"
-		elseif left then
-			modifier = "+"
-		elseif right then
-			modifier = "-"
-		end
-	elseif direction == "l" then
-		if left and right then
-			modifier = "+"
-		elseif left then
-			modifier = "-"
-		elseif right then
-			modifier = "+"
-		end
-	end
-
-	if modifier == nil then
-		vim.fn.system("kitty @ kitten window.py +resize " .. mappings[direction])
-	elseif direction == "k" or direction == "j" then
-		vim.cmd("resize " .. modifier .. "10")
+	-- Move the bottom or right edge when both sides have a neighbor.
+	local edge = edge_at(height and "j" or "l") or edge_at(height and "k" or "h")
+	if edge then
+		vim.cmd.resize { direction == edge and "+10" or "-10", mods = { vertical = not height } }
 	else
-		vim.cmd("vertical resize " .. modifier .. "10")
+		vim.fn.system("kitty @ kitten window.py +resize " .. mappings[direction])
 	end
 end
 
 local function move(direction)
 	local prev = vim.fn.winlayout()
-	vim.cmd("wincmd " .. string.upper(direction))
+	vim.cmd.wincmd(direction:upper())
 
 	if vim.deep_equal(prev, vim.fn.winlayout()) then
 		vim.fn.system("kitty @ kitten window.py +move " .. mappings[direction])
@@ -97,20 +52,20 @@ local function restore_cursor(opts)
 	end
 end
 
-vim.api.nvim_create_user_command("WindowJumpTop", function() jump("k") end, {})
-vim.api.nvim_create_user_command("WindowJumpBottom", function() jump("j") end, {})
-vim.api.nvim_create_user_command("WindowJumpLeft", function() jump("h") end, {})
-vim.api.nvim_create_user_command("WindowJumpRight", function() jump("l") end, {})
+vim.api.nvim_create_user_command("WindowJumpTop", function() jump("k") end)
+vim.api.nvim_create_user_command("WindowJumpBottom", function() jump("j") end)
+vim.api.nvim_create_user_command("WindowJumpLeft", function() jump("h") end)
+vim.api.nvim_create_user_command("WindowJumpRight", function() jump("l") end)
 
-vim.api.nvim_create_user_command("WindowResizeTop", function() resize("k") end, {})
-vim.api.nvim_create_user_command("WindowResizeBottom", function() resize("j") end, {})
-vim.api.nvim_create_user_command("WindowResizeLeft", function() resize("h") end, {})
-vim.api.nvim_create_user_command("WindowResizeRight", function() resize("l") end, {})
+vim.api.nvim_create_user_command("WindowResizeTop", function() resize("k") end)
+vim.api.nvim_create_user_command("WindowResizeBottom", function() resize("j") end)
+vim.api.nvim_create_user_command("WindowResizeLeft", function() resize("h") end)
+vim.api.nvim_create_user_command("WindowResizeRight", function() resize("l") end)
 
-vim.api.nvim_create_user_command("WindowMoveTop", function() move("k") end, {})
-vim.api.nvim_create_user_command("WindowMoveBottom", function() move("j") end, {})
-vim.api.nvim_create_user_command("WindowMoveLeft", function() move("h") end, {})
-vim.api.nvim_create_user_command("WindowMoveRight", function() move("l") end, {})
+vim.api.nvim_create_user_command("WindowMoveTop", function() move("k") end)
+vim.api.nvim_create_user_command("WindowMoveBottom", function() move("j") end)
+vim.api.nvim_create_user_command("WindowMoveLeft", function() move("h") end)
+vim.api.nvim_create_user_command("WindowMoveRight", function() move("l") end)
 
 vim.api.nvim_create_user_command("RestoreCursor", restore_cursor, { nargs = "?" })
 
@@ -157,8 +112,7 @@ vim.keymap.set("c", "<C-S-M-w>c", on_close("c"), { expr = true, silent = true })
 
 -- Quitting
 vim.keymap.set("", "<C-S-M-w>q", ":qa<CR>", { silent = true })
-vim.keymap.set("i", "<C-S-M-w>q", "<Esc>:qa<CR>", { silent = true })
-vim.keymap.set("c", "<C-S-M-w>q", "<Esc>:qa<CR>", { silent = true })
+vim.keymap.set({ "i", "c" }, "<C-S-M-w>q", "<Esc>:qa<CR>", { silent = true })
 
 -- Jumping
 map_set("ju", "WindowJumpTop", 1)

@@ -8,10 +8,7 @@ vim.keymap.set({ "n", "v" }, ";", ":")
 vim.keymap.set("", "<Tab>", "<Nop>") -- Will be handled in `plugins/completion.lua`
 
 -- reserved keys
-vim.keymap.set("", "s", "<Nop>")
-vim.keymap.set("", "S", "<Nop>")
-vim.keymap.set("", "o", "<Nop>")
-vim.keymap.set("", "O", "<Nop>")
+vim.keymap.set("", { "s", "S", "o", "O" }, "<Nop>")
 
 -- up, down, left, right
 vim.keymap.set("", "u", "k")
@@ -61,12 +58,8 @@ vim.keymap.set("n", "dw", 'vb"_d')
 vim.keymap.set("n", "cw", 'vb"_c')
 
 -- search keys
-vim.keymap.set("n", "-", "'Nn'[v:searchforward]", { expr = true })
-vim.keymap.set("x", "-", "'Nn'[v:searchforward]", { expr = true })
-vim.keymap.set("o", "-", "'Nn'[v:searchforward]", { expr = true })
-vim.keymap.set("n", "=", "'nN'[v:searchforward]", { expr = true })
-vim.keymap.set("x", "=", "'nN'[v:searchforward]", { expr = true })
-vim.keymap.set("o", "=", "'nN'[v:searchforward]", { expr = true })
+vim.keymap.set({ "n", "o" }, "-", "'Nn'[v:searchforward]", { expr = true })
+vim.keymap.set({ "n", "o" }, "=", "'nN'[v:searchforward]", { expr = true })
 
 vim.keymap.set("v", "-", function() require("utils").search(false) end)
 vim.keymap.set("v", "=", function() require("utils").search(true) end)

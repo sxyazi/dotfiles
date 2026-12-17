@@ -34,6 +34,8 @@ local icons = {
 	TypeParameter = "",
 }
 
+local function min_keyword_length(ctx) return ctx.mode == "cmdline" and 2 or 0 end
+
 return {
 	{
 		"zbirenbaum/copilot.lua",
@@ -43,12 +45,9 @@ return {
 		opts = {
 			panel = { enabled = false },
 			suggestion = {
-				enabled = true,
 				auto_trigger = true,
 				keymap = {
 					accept = false,
-					prev = "<M-[>",
-					next = "<M-]>",
 					dismiss = false,
 				},
 			},
@@ -71,7 +70,7 @@ return {
 				elseif vim.snippet.active { direction = 1 } then
 					vim.snippet.jump(1)
 				else
-					vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Tab>", true, false, true), "n", false)
+					vim.api.nvim_feedkeys(vim.keycode("<Tab>"), "n", false)
 				end
 			end, { silent = true })
 		end,
@@ -98,7 +97,7 @@ return {
 			appearance = { kind_icons = icons },
 			completion = {
 				list = {
-					selection = { preselect = true, auto_insert = false },
+					selection = { auto_insert = false },
 				},
 				menu = {
 					border = "rounded",
@@ -114,18 +113,11 @@ return {
 				},
 			},
 			sources = {
-				default = { "lsp", "path", "snippets", "buffer" },
 				providers = {
 					lsp = { fallbacks = {} },
-					buffer = {
-						min_keyword_length = function(ctx) return ctx.mode == "cmdline" and 2 or 0 end,
-					},
-					path = {
-						min_keyword_length = function(ctx) return ctx.mode == "cmdline" and 2 or 0 end,
-					},
-					cmdline = {
-						min_keyword_length = function(ctx) return ctx.mode == "cmdline" and 2 or 0 end,
-					},
+					buffer = { min_keyword_length = min_keyword_length },
+					path = { min_keyword_length = min_keyword_length },
+					cmdline = { min_keyword_length = min_keyword_length },
 				},
 			},
 			cmdline = {
@@ -162,7 +154,6 @@ return {
 	{
 		"kylechui/nvim-surround",
 		event = { "BufReadPost", "BufNewFile" },
-		config = true,
 	},
 	{
 		"windwp/nvim-autopairs",
@@ -170,9 +161,7 @@ return {
 		opts = {
 			disable_filetype = { "TelescopePrompt", "vim" },
 			check_ts = true,
-			enable_check_bracket_line = true,
 		},
-		-- TODO: remove this block when https://github.com/windwp/nvim-autopairs/pull/363 is merged
 		config = function(_, opts)
 			local autopairs = require("nvim-autopairs")
 			local Rule = require("nvim-autopairs.rule")
@@ -182,7 +171,6 @@ return {
 				Rule("<", ">"):with_pair(cond.before_regex("%a+")):with_move(function(o) return o.char == ">" end),
 			}
 		end,
-		-- END TODO
 	},
 	{
 		"nvim-mini/mini.comment",

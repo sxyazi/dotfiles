@@ -60,29 +60,29 @@ local function set_textobject_keymaps()
 	local move = require("nvim-treesitter-textobjects.move")
 	local select = require("nvim-treesitter-textobjects.select")
 
-	vim.keymap.set({ "n", "x", "o" }, "]a", function() move.goto_next_end("@parameter.outer", "textobjects") end)
-	vim.keymap.set({ "n", "x", "o" }, "]f", function() move.goto_next_end("@function.outer", "textobjects") end)
-	vim.keymap.set({ "n", "x", "o" }, "]c", function() move.goto_next_end("@class.outer", "textobjects") end)
+	vim.keymap.set({ "n", "x", "o" }, "]a", function() move.goto_next_end("@parameter.outer") end)
+	vim.keymap.set({ "n", "x", "o" }, "]f", function() move.goto_next_end("@function.outer") end)
+	vim.keymap.set({ "n", "x", "o" }, "]c", function() move.goto_next_end("@class.outer") end)
 
-	vim.keymap.set({ "n", "x", "o" }, "[A", function() move.goto_previous_end("@parameter.outer", "textobjects") end)
-	vim.keymap.set({ "n", "x", "o" }, "[F", function() move.goto_previous_end("@function.outer", "textobjects") end)
-	vim.keymap.set({ "n", "x", "o" }, "[C", function() move.goto_previous_end("@class.outer", "textobjects") end)
+	vim.keymap.set({ "n", "x", "o" }, "[A", function() move.goto_previous_end("@parameter.outer") end)
+	vim.keymap.set({ "n", "x", "o" }, "[F", function() move.goto_previous_end("@function.outer") end)
+	vim.keymap.set({ "n", "x", "o" }, "[C", function() move.goto_previous_end("@class.outer") end)
 
-	vim.keymap.set({ "n", "x", "o" }, "[a", function() move.goto_previous_start("@parameter.outer", "textobjects") end)
-	vim.keymap.set({ "n", "x", "o" }, "[f", function() move.goto_previous_start("@function.outer", "textobjects") end)
-	vim.keymap.set({ "n", "x", "o" }, "[c", function() move.goto_previous_start("@class.outer", "textobjects") end)
+	vim.keymap.set({ "n", "x", "o" }, "[a", function() move.goto_previous_start("@parameter.outer") end)
+	vim.keymap.set({ "n", "x", "o" }, "[f", function() move.goto_previous_start("@function.outer") end)
+	vim.keymap.set({ "n", "x", "o" }, "[c", function() move.goto_previous_start("@class.outer") end)
 
-	vim.keymap.set({ "n", "x", "o" }, "]A", function() move.goto_next_start("@parameter.outer", "textobjects") end)
-	vim.keymap.set({ "n", "x", "o" }, "]F", function() move.goto_next_start("@function.outer", "textobjects") end)
-	vim.keymap.set({ "n", "x", "o" }, "]C", function() move.goto_next_start("@class.outer", "textobjects") end)
+	vim.keymap.set({ "n", "x", "o" }, "]A", function() move.goto_next_start("@parameter.outer") end)
+	vim.keymap.set({ "n", "x", "o" }, "]F", function() move.goto_next_start("@function.outer") end)
+	vim.keymap.set({ "n", "x", "o" }, "]C", function() move.goto_next_start("@class.outer") end)
 
-	vim.keymap.set({ "x", "o" }, "af", function() select.select_textobject("@function.outer", "textobjects") end)
-	vim.keymap.set({ "x", "o" }, "kf", function() select.select_textobject("@function.inner", "textobjects") end)
-	vim.keymap.set({ "x", "o" }, "ab", function() select.select_textobject("@block.outer", "textobjects") end)
-	vim.keymap.set({ "x", "o" }, "kb", function() select.select_textobject("@block.inner", "textobjects") end)
-	vim.keymap.set({ "x", "o" }, "aa", function() select.select_textobject("@parameter.outer", "textobjects") end)
-	vim.keymap.set({ "x", "o" }, "ka", function() select.select_textobject("@parameter.inner", "textobjects") end)
-	vim.keymap.set({ "x", "o" }, "ac", function() select.select_textobject("@comment.outer", "textobjects") end)
+	vim.keymap.set({ "x", "o" }, "af", function() select.select_textobject("@function.outer") end)
+	vim.keymap.set({ "x", "o" }, "kf", function() select.select_textobject("@function.inner") end)
+	vim.keymap.set({ "x", "o" }, "ab", function() select.select_textobject("@block.outer") end)
+	vim.keymap.set({ "x", "o" }, "kb", function() select.select_textobject("@block.inner") end)
+	vim.keymap.set({ "x", "o" }, "aa", function() select.select_textobject("@parameter.outer") end)
+	vim.keymap.set({ "x", "o" }, "ka", function() select.select_textobject("@parameter.inner") end)
+	vim.keymap.set({ "x", "o" }, "ac", function() select.select_textobject("@comment.outer") end)
 end
 
 return {
@@ -141,28 +141,17 @@ return {
 		"nvim-treesitter/nvim-treesitter-context",
 		dependencies = { "nvim-treesitter/nvim-treesitter" },
 		event = { "BufReadPost", "BufNewFile" },
-		config = true,
 	},
 
 	{
 		"HiPhish/rainbow-delimiters.nvim",
 		dependencies = { "nvim-treesitter/nvim-treesitter" },
 		event = { "BufReadPost", "BufNewFile" },
-		config = function()
-			local rainbow = require("rainbow-delimiters")
-
-			vim.g.rainbow_delimiters = {
-				query = {
-					[""] = "rainbow-delimiters",
-					lua = "rainbow-blocks",
-					javascript = "rainbow-delimiters-react",
-				},
-				strategy = {
-					[""] = rainbow.strategy["global"],
-					vim = rainbow.strategy["local"],
-				},
-			}
-		end,
+		main = "rainbow-delimiters.setup",
+		opts = {
+			query = { lua = "rainbow-blocks" },
+			strategy = { vim = "rainbow-delimiters.strategy.local" },
+		},
 	},
 
 	{

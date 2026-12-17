@@ -83,14 +83,6 @@ local M = {
 			},
 			default = vim.fn.expand("$HOME/.config/rules/stylelint/stylelint.config.js"),
 		},
-		eslint = {
-			files = {
-				"eslint.config.js",
-				"eslint.config.mjs",
-				"eslint.config.cjs",
-			},
-			default = vim.fn.expand("$HOME/.config/rules/eslint/eslint.config.js"),
-		},
 	},
 }
 
@@ -134,7 +126,6 @@ function M.lua_setup()
 					-- library = vim.api.nvim_get_runtime_file("", true),
 				},
 				runtime = { version = "LuaJIT" },
-				telemetry = { enable = false },
 			},
 		},
 	})
@@ -186,7 +177,7 @@ function M.fe_setup()
 					on_dir(vim.fn.getcwd())
 				end
 			end,
-			settings = { options = { overrideConfigFile = M.configs.eslint.default } },
+			settings = { options = { overrideConfigFile = vim.fn.expand("$HOME/.config/rules/eslint/eslint.config.js") } },
 		})
 	)
 end
@@ -250,7 +241,7 @@ return {
 				"WhoIsSethDaniel/mason-tool-installer.nvim",
 				opts = { ensure_installed = M.mason_tools },
 			},
-			{ "b0o/SchemaStore.nvim", lazy = true },
+			"b0o/SchemaStore.nvim",
 		},
 		event = { "BufReadPre", "BufNewFile" },
 		config = function()
@@ -404,12 +395,9 @@ return {
 	{
 		"nvimtools/none-ls.nvim",
 		dependencies = {
-			{ "nvim-lua/plenary.nvim", lazy = true },
-			{
-				"WhoIsSethDaniel/mason-tool-installer.nvim",
-				opts = { ensure_installed = M.mason_tools },
-			},
-			{ "davidmh/cspell.nvim", lazy = true },
+			"nvim-lua/plenary.nvim",
+			"WhoIsSethDaniel/mason-tool-installer.nvim",
+			"davidmh/cspell.nvim",
 		},
 		event = { "BufReadPre", "BufNewFile" },
 		config = function()

@@ -1,24 +1,17 @@
-local M = {
-	height = 15,
-	window = nil,
-	buffer = nil,
-	job_id = nil,
-}
+local M = { height = 15 }
 
 function M.open(cwd)
 	if vim.fn.win_gotoid(M.window) == 0 then
-		vim.cmd("new")
-		vim.cmd("setlocal nonumber")
-		vim.cmd("setlocal signcolumn=no")
-		vim.cmd("setlocal nobuflisted")
+		vim.cmd.new()
+		vim.cmd("setlocal nonumber signcolumn=no nobuflisted")
 		M.window = vim.fn.win_getid()
 	end
-	vim.api.nvim_win_resize(M.window, -1, M.height, {})
+	vim.api.nvim_win_resize(M.window, -1, M.height)
 
 	if vim.fn.bufexists(M.buffer) == 0 then
 		M.buffer = vim.fn.bufnr("%")
 		M.job_id = vim.fn.jobstart(vim.o.shell, {
-			cwd = cwd or vim.fn.getcwd(),
+			cwd = cwd,
 			detach = true,
 			term = true,
 			on_exit = function(job_id)
@@ -28,7 +21,7 @@ function M.open(cwd)
 			end,
 		})
 	else
-		vim.cmd("buffer " .. M.buffer)
+		vim.cmd.buffer(M.buffer)
 	end
 end
 
@@ -56,12 +49,12 @@ function M.exec(cwd, cmd)
 	M.destroy()
 	M.open(cwd)
 	vim.fn.chansend(M.job_id, cmd .. "\n")
-	vim.cmd("wincmd p")
+	vim.cmd.wincmd("p")
 end
 
-vim.api.nvim_create_user_command("TerminalOpen", function() M.open(nil) end, {})
-vim.api.nvim_create_user_command("TerminalHide", M.hide, {})
-vim.api.nvim_create_user_command("TerminalDestroy", M.destroy, {})
+vim.api.nvim_create_user_command("TerminalOpen", function() M.open() end)
+vim.api.nvim_create_user_command("TerminalHide", M.hide)
+vim.api.nvim_create_user_command("TerminalDestroy", M.destroy)
 
 -- Toggle
 vim.keymap.set("", "<C-\\>", ":TerminalOpen<CR>:startinsert<CR>", { silent = true })
