@@ -1,6 +1,6 @@
-import jsonSchemaPlugin, { configs as jsonSchemaConfigs } from "eslint-plugin-json-schema-validator"
-import jsoncPlugin, { configs as jsoncConfigs } from "eslint-plugin-jsonc"
-import * as jsoncParser from "jsonc-eslint-parser"
+import { defineConfig } from "eslint/config"
+import jsonSchemaPlugin from "eslint-plugin-json-schema-validator"
+import { configs } from "eslint-plugin-jsonc"
 
 import { fmRules } from "./formatting.js"
 
@@ -36,34 +36,18 @@ export const jsoncRules = {
 	"jsonc/space-unary-ops"        : fmRules["space-unary-ops"],
 }
 
-/** @type { import('eslint').Linter.Config[] } */
-export const json = [
+export const json = defineConfig([
 	{
-		files          : ["**/*.{json,jsonc}"],
-		languageOptions: { parser: jsoncParser },
-		plugins        : {
-			"jsonc"                : jsoncPlugin,
-			"json-schema-validator": jsonSchemaPlugin,
-		},
-		rules: {
-			// eslint-plugin-jsonc
-			...jsoncConfigs["recommended-with-jsonc"].rules,
-			...jsoncRules,
-
-			// eslint-plugin-json-schema-validator
-			...jsonSchemaConfigs.recommended.rules,
-		},
+		files  : ["**/*.{json,jsonc}"],
+		extends: [configs["recommended-with-jsonc"]],
+		plugins: { "json-schema-validator": jsonSchemaPlugin },
+		rules  : jsoncRules,
 	},
 	{
-		files          : ["**/*.json5"],
-		languageOptions: { parser: jsoncParser },
-		plugins        : {
-			"jsonc"                : jsoncPlugin,
-			"json-schema-validator": jsonSchemaPlugin,
-		},
-		rules: {
-			// eslint-plugin-jsonc
-			...jsoncConfigs["recommended-with-json5"].rules,
+		files  : ["**/*.json5"],
+		extends: [configs["recommended-with-json5"]],
+		plugins: { "json-schema-validator": jsonSchemaPlugin },
+		rules  : {
 			...jsoncRules,
 
 			"jsonc/no-hexadecimal-numeric-literals": "off",
@@ -72,9 +56,6 @@ export const json = [
 
 			"jsonc/comma-dangle": fmRules["comma-dangle"],
 			"jsonc/quote-props" : fmRules["quote-props"],
-
-			// eslint-plugin-json-schema-validator
-			...jsonSchemaConfigs.recommended.rules,
 		},
 	},
 	{
@@ -142,5 +123,4 @@ export const json = [
 			"jsonc/key-spacing": ["warn", {}],
 		},
 	},
-]
-
+])

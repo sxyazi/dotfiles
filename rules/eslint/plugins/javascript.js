@@ -16,9 +16,6 @@ export const javascript = [
 				...globals.node,
 			},
 		},
-		linterOptions: {
-			reportUnusedDisableDirectives: true,
-		},
 		rules: {
 			...eslint.configs.recommended.rules,
 			...jsRules,
@@ -27,10 +24,6 @@ export const javascript = [
 	{
 		files          : ["**/*.jsx"],
 		languageOptions: {
-			globals: {
-				...globals.browser,
-				...globals.es2021,
-			},
 			parserOptions: {
 				ecmaFeatures: { jsx: true },
 			},

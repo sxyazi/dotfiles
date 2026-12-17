@@ -3,7 +3,7 @@ ZDOTDIR=$HOME/.config/zsh
 ZSHAREDIR=$HOME/.local/share/zsh
 
 # Zsh related
-HISTFILE=$ZDOTDIR/.history
+HISTFILE=$ZDOTDIR/.zsh_history
 HISTSIZE=10000
 SAVEHIST=10000
 KEYTIMEOUT=1  # makes the switch between modes quicker

@@ -12,16 +12,12 @@ export const typescript = [
 			parser       : tsParser,
 			parserOptions: { projectService: true },
 		},
-		linterOptions: {
-			reportUnusedDisableDirectives: true,
-		},
 		plugins: {
 			"@typescript-eslint": tsPlugin,
 		},
 		rules: {
 			...eslint.configs.recommended.rules,
 			...tsPlugin.configs["eslint-recommended"].overrides[0].rules,
-			...tsPlugin.configs.recommended.rules,
 			...tsPlugin.configs["recommended-type-checked"].rules,
 
 			...jsRules,

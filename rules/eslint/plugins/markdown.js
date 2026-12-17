@@ -5,20 +5,6 @@ import mdPlugin from "@eslint/markdown"
 export const markdown = [
 	...mdPlugin.configs.processor,
 	{
-		files        : ["**/*.md"],
-		linterOptions: {
-			reportUnusedDisableDirectives: true,
-		},
-	},
-	{
-		files          : ["**/*.md/*.{js,jsx}"],
-		languageOptions: {
-			parserOptions: {
-				ecmaFeatures: { impliedStrict: true },
-			},
-		},
-	},
-	{
 		files  : ["**/*.md/*.{ts,tsx}"],
 		plugins: {
 			"@typescript-eslint": tsPlugin,

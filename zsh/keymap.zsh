@@ -5,7 +5,7 @@ function vi-yank-wrapped {
 
   zle vi-yank
   if [[ "$last_key" = "Y" ]] then
-    echo -n "$CUTBUFFER" | pbcopy -i
+    print -rn -- "$CUTBUFFER" | pbcopy
     CUTBUFFER="$ori_buffer"
   fi
 }

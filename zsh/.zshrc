@@ -19,18 +19,21 @@ export PATH=$HOME/Desktop/yazi/target/debug:$PATH
 export PATH=$HOME/Desktop/yazi/target/release:$PATH
 
 # Autoload
-autoload -U compinit; compinit
+fpath=($ZSHAREDIR/zsh-completions/src $fpath)
 zmodload zsh/complist
-autoload -Uz edit-command-line; zle -N edit-command-line
+autoload -U compinit edit-command-line
+compinit
+zle -N edit-command-line
 
 # Plugins
 source $ZSHAREDIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 source $ZSHAREDIR/zsh-autosuggestions/zsh-autosuggestions.zsh
 source $ZSHAREDIR/zsh-history-substring-search/zsh-history-substring-search.zsh
-fpath=($ZSHAREDIR/zsh-completions/src $fpath)
 
-[[ $- == *i* ]] && source $ZSHAREDIR/fzf/completion.zsh 2> /dev/null
-source $ZSHAREDIR/fzf/key-bindings.zsh
+if [[ -t 0 ]]; then
+	source $ZSHAREDIR/fzf/completion.zsh
+	source $ZSHAREDIR/fzf/key-bindings.zsh
+fi
 
 # Auto completion
 zstyle ":completion:*:*:*:*:*" menu select
@@ -41,8 +44,8 @@ zstyle ":completion:*" file-sort change
 zstyle ":completion:*" matcher-list "m:{[:lower:][:upper:]}={[:upper:][:lower:]}" "r:|=*" "l:|=* r:|=*"
 source $ZDOTDIR/keymap.zsh
 
-# Tabtab for node cli programs, e.g. `pnpm`
-source $ZDOTDIR/tabtab/pnpm.zsh
+# pnpm completion from Homebrew
+source /opt/homebrew/share/zsh/site-functions/_pnpm 2>/dev/null
 
 # Initialize tools
 source $ZDOTDIR/function.zsh

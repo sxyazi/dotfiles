@@ -1,6 +1,6 @@
-import jsonSchemaPlugin, { configs as jsonSchemaConfigs } from "eslint-plugin-json-schema-validator"
-import ymlPlugin, { configs as ymlConfigs } from "eslint-plugin-yml"
-import * as ymlParser from "yaml-eslint-parser"
+import { defineConfig } from "eslint/config"
+import jsonSchemaPlugin from "eslint-plugin-json-schema-validator"
+import { configs } from "eslint-plugin-yml"
 
 import { fmRules } from "./formatting.js"
 
@@ -26,22 +26,11 @@ export const ymlRules = {
 	"yml/spaced-comment"               : fmRules["spaced-comment"],
 }
 
-/** @type { import('eslint').Linter.Config[] } */
-export const yaml = [
+export const yaml = defineConfig([
 	{
-		files          : ["**/*.{yaml,yml}"],
-		languageOptions: { parser: ymlParser },
-		plugins        : {
-			"yml"                  : ymlPlugin,
-			"json-schema-validator": jsonSchemaPlugin,
-		},
-		rules: {
-			// eslint-plugin-yml
-			...ymlConfigs.recommended.rules,
-			...ymlRules,
-
-			// eslint-plugin-json-schema-validator
-			...jsonSchemaConfigs.recommended.rules,
-		},
+		files  : ["**/*.{yaml,yml}"],
+		extends: [configs.recommended],
+		plugins: { "json-schema-validator": jsonSchemaPlugin },
+		rules  : ymlRules,
 	},
-]
+])

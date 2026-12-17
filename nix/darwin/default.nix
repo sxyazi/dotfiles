@@ -20,10 +20,6 @@ in
       cleanup = "zap";
       upgrade = true;
     };
-    taps = [
-      "homebrew/cask-fonts"
-      "homebrew/cask-versions"
-    ];
     brews = software.brew;
     casks = software.cask;
     #masApps = software.mas;

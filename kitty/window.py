@@ -20,83 +20,47 @@ def handle_result(args, answer, target_window_id, boss):
 
     cmd = window.child.foreground_cmdline[0]
     act = args[1]  # e.g. -jump
-    if act[0] == "-" and cmd[-4:] == "nvim":
+    if act.startswith("-") and cmd.endswith("nvim"):
         second = directions[args[2]] if len(args) > 2 else ""
         window.write_to_child(f"\x1b[119;8u{act[1]}{second}")
         return
 
-    if (act == "-close" or act == "-quit") and cmd[-4:] == "yazi":
-        window.write_to_child(f"\x1b[99;5u")
+    if act in ("-close", "-quit") and cmd.endswith("yazi"):
+        window.write_to_child("\x1b[99;5u")
         return
 
     def split(direction):
-        if direction == "top" or direction == "bottom":
-            boss.launch("--cwd=current", "--location=hsplit")
-        else:
-            boss.launch("--cwd=current", "--location=vsplit")
-
-        if direction == "top" or direction == "left":
+        layout = "hsplit" if direction in ("top", "bottom") else "vsplit"
+        boss.launch("--cwd=current", f"--location={layout}")
+        if direction in ("top", "left"):
             boss.active_tab.move_window(direction)
-
-    def close():
-        boss.close_window()
-
-    def quit():
-        boss.quit()
-
-    def jump(direction):
-        boss.active_tab.neighboring_window(direction)
 
     # https://github.com/chancez/dotfiles/blob/master/kitty/.config/kitty/relative_resize.py
     def resize(direction):
-        neighbors = boss.active_tab.current_layout.neighbors_for_window(
-            window, boss.active_tab.windows
-        )
-        top, bottom = neighbors.get("top"), neighbors.get("bottom")
-        left, right = neighbors.get("left"), neighbors.get("right")
-
-        if direction == "top":
-            if top and bottom:
-                boss.active_tab.resize_window("shorter", 10)
-            elif top:
-                boss.active_tab.resize_window("taller", 10)
-            elif bottom:
-                boss.active_tab.resize_window("shorter", 10)
-        elif direction == "bottom":
-            if top and bottom:
-                boss.active_tab.resize_window("taller", 10)
-            elif top:
-                boss.active_tab.resize_window("shorter", 10)
-            elif bottom:
-                boss.active_tab.resize_window("taller", 10)
-        elif direction == "left":
-            if left and right:
-                boss.active_tab.resize_window("narrower", 10)
-            elif left:
-                boss.active_tab.resize_window("wider", 10)
-            elif right:
-                boss.active_tab.resize_window("narrower", 10)
-        elif direction == "right":
-            if left and right:
-                boss.active_tab.resize_window("wider", 10)
-            elif left:
-                boss.active_tab.resize_window("narrower", 10)
-            elif right:
-                boss.active_tab.resize_window("wider", 10)
-
-    def move(direction):
-        boss.active_tab.move_window(direction)
+        tab = boss.active_tab
+        neighbors = tab.current_layout.neighbors_for_window(window, tab.windows)
+        # Move the bottom or right edge unless it is against the window border.
+        if direction in ("top", "bottom"):
+            if neighbors.get("bottom"):
+                tab.resize_window("taller" if direction == "bottom" else "shorter", 10)
+            elif neighbors.get("top"):
+                tab.resize_window("taller" if direction == "top" else "shorter", 10)
+        elif direction in ("left", "right"):
+            if neighbors.get("right"):
+                tab.resize_window("wider" if direction == "right" else "narrower", 10)
+            elif neighbors.get("left"):
+                tab.resize_window("wider" if direction == "left" else "narrower", 10)
 
     act = act[1:]
     if act == "split":
         split(args[2])
     elif act == "close":
-        close()
+        boss.close_window()
     elif act == "quit":
-        quit()
+        boss.quit()
     elif act == "jump":
-        jump(args[2])
+        boss.active_tab.neighboring_window(args[2])
     elif act == "resize":
         resize(args[2])
     elif act == "move":
-        move(args[2])
+        boss.active_tab.move_window(args[2])

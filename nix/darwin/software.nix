@@ -66,7 +66,7 @@ let
     adguard = "cask";
     alfred = "cask";
     "1password" = "cask";
-    squirrel = "cask";
+    squirrel-app = "cask";
     bettermouse = "cask";
     maczip = "cask";
     downie = "cask";
@@ -130,7 +130,7 @@ let
     "Reeder 5" = 1529448980;
 
     # Design
-    sip = "cask";
+    sip-app = "cask";
     "OmniGraffle 7" = 1142578753;
     # "Affinity Photo" = 824183456;
 

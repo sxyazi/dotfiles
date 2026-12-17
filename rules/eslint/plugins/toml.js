@@ -1,6 +1,6 @@
-import jsonSchemaPlugin, { configs as jsonSchemaConfigs } from "eslint-plugin-json-schema-validator"
-import tomlPlugin, { configs as tomlConfigs } from "eslint-plugin-toml"
-import * as tomlParser from "toml-eslint-parser"
+import { defineConfig } from "eslint/config"
+import jsonSchemaPlugin from "eslint-plugin-json-schema-validator"
+import { configs } from "eslint-plugin-toml"
 
 import { fmRules } from "./formatting.js"
 
@@ -26,22 +26,11 @@ export const tomlRules = {
 	"toml/table-bracket-spacing"     : fmRules["array-bracket-spacing"],
 }
 
-/** @type { import('eslint').Linter.Config[] } */
-export const toml = [
+export const toml = defineConfig([
 	{
-		files          : ["**/*.toml"],
-		languageOptions: { parser: tomlParser },
-		plugins        : {
-			"toml"                 : tomlPlugin,
-			"json-schema-validator": jsonSchemaPlugin,
-		},
-		rules: {
-			// eslint-plugin-toml
-			...tomlConfigs.recommended.rules,
-			...tomlRules,
-
-			// eslint-plugin-json-schema-validator
-			...jsonSchemaConfigs.recommended.rules,
-		},
+		files  : ["**/*.toml"],
+		extends: [configs.recommended],
+		plugins: { "json-schema-validator": jsonSchemaPlugin },
+		rules  : tomlRules,
 	},
-]
+])

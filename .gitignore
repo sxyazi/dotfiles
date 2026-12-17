@@ -14,6 +14,7 @@ nix/result
 !zsh/
 !zsh/**
 zsh/.zsh_history
+zsh/.zsh_history.new
 zsh/.zsh_sessions
 zsh/.zcompdump
 zsh/.zcompcache
