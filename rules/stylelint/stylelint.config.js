@@ -5,8 +5,11 @@ module.exports = {
 		"at-rule-no-unknown": [true, {
 			ignoreAtRules: ["tailwind", "apply"],
 		}],
+		"at-rule-prelude-no-invalid": [true, {
+			ignoreAtRules: ["apply"],
+		}],
 		"declaration-property-value-no-unknown": [true, {
-			ignoreProperties: ["theme"],
+			ignoreProperties: { "/.*/": [/\btheme\(/] },
 		}],
 		"function-no-unknown": [true, {
 			ignoreFunctions: ["theme"],
